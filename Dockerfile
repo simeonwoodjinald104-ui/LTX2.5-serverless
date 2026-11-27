@@ -94,6 +94,11 @@ RUN --mount=type=cache,target=/root/.cache/pip,sharing=locked \
     && find /opt/venv -type d -name __pycache__ -prune -exec rm -rf '{}' + \
     && find /opt/venv -type f \( -name '*.pyc' -o -name '*.pyo' \) -delete
 
+RUN mkdir -p /comfyui/custom_nodes/CCTechLTX25Reference \
+    && cp /comfyui/custom_nodes/ComfyUI-GGUF-Loader/nodes/ltx_reference.py /comfyui/custom_nodes/CCTechLTX25Reference/ltx_reference.py \
+    && printf '%s\n' 'from .ltx_reference import NODE_CLASS_MAPPINGS, NODE_DISPLAY_NAME_MAPPINGS' > /comfyui/custom_nodes/CCTechLTX25Reference/__init__.py \
+    && rm -rf /comfyui/custom_nodes/ComfyUI-GGUF-Loader
+
 ARG COMFY_WORKFLOW_TEMPLATES_REF=c74863f87d56b57265cfce844ab00b127c32e137
 ARG LTX25_EDITOR_WORKFLOW_SHA256=bcd3239835e8e5bf287a664954c253c67cd31147a4a4193ef5975525e246a7a0
 ARG LTX25_T2V_EDITOR_WORKFLOW_SHA256=b8ab11a3cb349bf6dccd9ad09307213e0088d833d1867270d23e1f794bab6a9d
