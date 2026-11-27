@@ -14,6 +14,8 @@ ARG INSTALL_LTX_VIDEO_NODES=true
 ARG LTX_VIDEO_REF=ac4d99839020b983e956a8ab67ec38aec1b6e65a
 ARG INSTALL_COMFYUI_DOWNLOADER=true
 ARG COMFYUI_DOWNLOADER_REF=03146df738191004a8aad8264dca5c3530907f56
+ARG INSTALL_GGUF_LOADER=true
+ARG GGUF_LOADER_REF=109a281b1a49570cb708f8543efea6383baba40a
 ARG LTX25_PRELOAD_VARIANT=""
 ARG LTX25_PRELOAD_PROMPT_ENHANCER=true
 
@@ -73,6 +75,13 @@ RUN --mount=type=cache,target=/root/.cache/pip,sharing=locked \
         && git -C /comfyui/custom_nodes/ComfyUI-LTXVideo checkout "${LTX_VIDEO_REF}" \
         && python -m pip install -r /comfyui/custom_nodes/ComfyUI-LTXVideo/requirements.txt \
         && rm -rf /comfyui/custom_nodes/ComfyUI-LTXVideo/.git; \
+    fi \
+    && if [ "${INSTALL_GGUF_LOADER}" = "true" ]; then \
+        git clone --filter=blob:none --no-checkout https://github.com/ChrisColeTech/ComfyUI-GGUF-Loader.git \
+            /comfyui/custom_nodes/ComfyUI-GGUF-Loader \
+        && git -C /comfyui/custom_nodes/ComfyUI-GGUF-Loader checkout "${GGUF_LOADER_REF}" \
+        && python -m pip install --upgrade gguf \
+        && rm -rf /comfyui/custom_nodes/ComfyUI-GGUF-Loader/.git; \
     fi \
     && if [ -n "${EXTRA_PYTHON_PACKAGES}" ]; then \
         if [ -n "${EXTRA_PYTHON_INDEX_URL}" ]; then \
