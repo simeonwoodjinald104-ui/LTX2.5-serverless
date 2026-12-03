@@ -6,6 +6,16 @@ bootstrap_log() {
     echo "worker-comfyui: $*"
 }
 
+# Copy a tree preserving structure and symlinks, but without trying to
+# preserve mode/ownership/timestamps. Network and global volume
+# filesystems reject those operations ("Operation not permitted"), which
+# makes plain `cp -a` exit non-zero and aborts the bootstrap under
+# `set -e` before any model is downloaded. Executable bits still survive:
+# without -p, cp creates files with the source mode masked by umask.
+copy_tree() {
+    cp -a --no-preserve=mode,ownership,timestamps "$@"
+}
+
 describe_directory_size() {
     local target_dir="$1"
     du -sh "${target_dir}" 2>/dev/null | awk '{print $1}' || printf 'unknown-size'
@@ -176,7 +186,7 @@ seed_directory_if_missing() {
     bootstrap_log "Seeding ${label} into ${target_dir} from ${source_dir} (${source_size})"
     mkdir -p "${target_dir}"
     run_with_progress_logs "Seeding ${label}" "${target_dir}" \
-        cp -a "${source_dir}/." "${target_dir}/"
+        copy_tree "${source_dir}/." "${target_dir}/"
     touch "${marker_file}"
     bootstrap_log "${label} seed marked complete"
 }
@@ -215,7 +225,7 @@ sync_directory_entries_if_missing() {
         fi
 
         bootstrap_log "Syncing image-baked ${label} ${entry_name} into persisted workspace"
-        cp -a "${entry}" "${target_dir}/${entry_name}"
+        copy_tree "${entry}" "${target_dir}/${entry_name}"
     done
 }
 
@@ -252,7 +262,7 @@ sync_custom_nodes_from_image() {
         if custom_node_should_refresh "${entry_name}"; then
             bootstrap_log "Refreshing image-baked custom node ${entry_name} in persisted workspace"
             rm -rf "${target_dir}/${entry_name}"
-            cp -a "${entry}" "${target_dir}/${entry_name}"
+            copy_tree "${entry}" "${target_dir}/${entry_name}"
             continue
         fi
 
@@ -261,7 +271,7 @@ sync_custom_nodes_from_image() {
         fi
 
         bootstrap_log "Syncing image-baked custom node ${entry_name} into persisted workspace"
-        cp -a "${entry}" "${target_dir}/${entry_name}"
+        copy_tree "${entry}" "${target_dir}/${entry_name}"
     done
 }
 
