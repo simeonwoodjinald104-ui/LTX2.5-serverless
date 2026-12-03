@@ -41,12 +41,12 @@ jobs:
       - name: Build worker image
         run: |
           docker build \
-            -t ghcr.io/woodjinaldht/ltx2.5-serverless:${{ inputs.version }} \
-            -t ghcr.io/woodjinaldht/ltx2.5-serverless:${{ github.sha }} \
+            -t ghcr.io/${{ github.repository_owner }}/ltx2.5-serverless:${{ inputs.version }} \
+            -t ghcr.io/${{ github.repository_owner }}/ltx2.5-serverless:${{ github.sha }} \
             .
 
       - name: Push worker image
         run: |
-          docker push ghcr.io/woodjinaldht/ltx2.5-serverless:${{ inputs.version }}
-          docker push ghcr.io/woodjinaldht/ltx2.5-serverless:${{ github.sha }}
-          docker images ghcr.io/woodjinaldht/ltx2.5-serverless --format '{{.Repository}}:{{.Tag}} {{.Size}}'
+          docker push ghcr.io/${{ github.repository_owner }}/ltx2.5-serverless:${{ inputs.version }}
+          docker push ghcr.io/${{ github.repository_owner }}/ltx2.5-serverless:${{ github.sha }}
+          docker images ghcr.io/${{ github.repository_owner }}/ltx2.5-serverless --format '{{.Repository}}:{{.Tag}} {{.Size}}'
